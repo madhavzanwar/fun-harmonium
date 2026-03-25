@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <title>MadHarmoni</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="loadScreen" class="load-screen" aria-live="polite">
+    <div class="load-brand" aria-label="MadHarmoni">
+      <span class="load-brand-main">Mad</span>
+      <span class="load-brand-accent">Harmoni</span>
+    </div>
+    <div class="load-sub">Your Personal Harmonium</div>
+    <button id="loadBtn" class="load-btn" type="button">▶&nbsp; Load &amp; Play</button>
+  </div>
+
+  <div id="mainScreen" hidden>
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo" aria-label="MadHarmoni">
+          Mad<span>Harmoni</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="status-bar" aria-label="App status">
+          <span class="status-pill">
+            <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+            <span id="statusText">READY</span>
+          </span>
+        </div>
+
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle dark/light mode" aria-pressed="true">
+          <span class="theme-toggle-icon" aria-hidden="true">◐</span>
+          <span class="theme-toggle-text">Theme</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <section class="card now-playing">
+        <div class="card-title">Now Playing</div>
+        <div class="active-display">
+          <div class="active-note">
+            <div class="active-note-big" id="activeSargam">—</div>
+            <div class="active-note-label">Sargam</div>
+          </div>
+          <div class="active-key-badge" aria-label="Current key">
+            <div class="active-key-big" id="activeKey">—</div>
+            <div class="active-key-label">Key</div>
+          </div>
+          <div class="active-note">
+            <div class="active-note-big active-note-big-note" id="activeNote">—</div>
+            <div class="active-note-label">Note</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">Keyboard</div>
+        <div class="keyboard-wrap">
+          <div class="keyboard" id="keyboard" aria-label="Instrument keyboard" role="application"></div>
+        </div>
+        <div class="keyboard-hint">
+          Tip: use your mouse/touch or your keyboard.
+        </div>
+      </section>
+
+      <section class="controls-row" aria-label="Controls">
+        <section class="card">
+          <div class="card-title">Sound</div>
+
+          <div class="control-stack">
+            <div class="control-block">
+              <div class="control-label">
+                <span>Volume</span>
+                <span class="control-value" id="volLabel">30%</span>
+              </div>
+
+              <div class="cannon-stage" id="cannonStage" aria-label="Volume cannon">
+                <canvas id="cannonCanvas" aria-hidden="true"></canvas>
+                <div class="cannon-subhint">Landing position sets volume</div>
+              </div>
+
+              <div class="cannon-controls">
+                <label class="cannon-slider">
+                  <span class="cannon-slider-label">Angle</span>
+                  <input type="range" min="10" max="78" step="0.5" value="38" id="angleSlider" />
+                </label>
+
+                <label class="cannon-slider">
+                  <span class="cannon-slider-label">Power</span>
+                  <input type="range" min="140" max="780" step="1" value="420" id="powerSlider" />
+                </label>
+
+                <button class="fire-btn" id="fireBtn" type="button">Fire</button>
+              </div>
+            </div>
+
+            <div class="toggle-row">
+              <span class="toggle-label">Reverb</span>
+              <label class="switch" aria-label="Reverb toggle">
+                <input id="useReverb" type="checkbox" />
+                <span class="switch-track" aria-hidden="true"></span>
+                <span class="switch-thumb" aria-hidden="true"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-title">Tuning</div>
+
+          <div class="control-stack">
+            <div class="stepper-row">
+              <div class="stepper-meta">
+                <div class="stepper-label">Transpose</div>
+                <div class="stepper-sub" id="rootNote">C</div>
+              </div>
+              <div class="stepper-controls" role="group" aria-label="Transpose controls">
+                <button class="step-btn" type="button" data-step="transpose" data-delta="-1" aria-label="Transpose down">−</button>
+                <div class="step-value" id="transpose">0</div>
+                <button class="step-btn" type="button" data-step="transpose" data-delta="1" aria-label="Transpose up">+</button>
+              </div>
+            </div>
+
+            <div class="stepper-row">
+              <div class="stepper-meta">
+                <div class="stepper-label">Octave</div>
+              </div>
+              <div class="stepper-controls" role="group" aria-label="Octave controls">
+                <button class="step-btn" type="button" data-step="octave" data-delta="-1" aria-label="Octave down">−</button>
+                <div class="step-value" id="octave">4</div>
+                <button class="step-btn" type="button" data-step="octave" data-delta="1" aria-label="Octave up">+</button>
+              </div>
+            </div>
+
+            <div class="stepper-row">
+              <div class="stepper-meta">
+                <div class="stepper-label">Reeds</div>
+              </div>
+              <div class="stepper-controls" role="group" aria-label="Reeds controls">
+                <button class="step-btn" type="button" data-step="stack" data-delta="-1" aria-label="Fewer reeds">−</button>
+                <div class="step-value" id="stack">0</div>
+                <button class="step-btn" type="button" data-step="stack" data-delta="1" aria-label="More reeds">+</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="card recorder">
+        <div class="card-title">Note Recorder</div>
+
+        <div class="recorder-area">
+          <div class="recorder-controls">
+            <button class="rec-btn" id="recBtn" type="button" aria-pressed="false">
+              <span class="rec-dot" aria-hidden="true"></span>
+              <span id="recBtnText">Record</span>
+            </button>
+
+            <button class="rec-btn rec-btn-secondary" id="saveBtn" type="button">💾 Save</button>
+            <button class="clear-btn" id="clearBtn" type="button">✕ Clear</button>
+          </div>
+
+          <div class="divider" aria-hidden="true"></div>
+
+          <div class="notation-display" id="notationDisplay" aria-label="Recorded notation preview"></div>
+
+          <div class="saved-block">
+            <div class="saved-title">Saved</div>
+            <div id="savedList" class="recorded-list" aria-label="Saved recordings"></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="app-footer" aria-label="Footer">
+        Made by Madhav
+      </footer>
+    </main>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
+
